@@ -1,0 +1,29 @@
+<div class="shell flex flex-col">
+	<header class="shell__header flex items-center gap-3 px-4">
+		<span class="shell__title grow">Capacitor plugins</span>
+		<span class="shell__badge">{{ platform.label }}</span>
+		<button type="button" class="btn" [attr.aria-pressed]="dark()" (click)="toggleMode()">
+			{{ dark() ? 'Light' : 'Dark' }}
+		</button>
+	</header>
+
+	<main class="shell__content grow overflow-y-auto">
+		<div class="mx-auto max-w-2xl p-4">
+			<router-outlet />
+		</div>
+	</main>
+
+	<nav class="shell__nav flex" aria-label="Pages">
+		@for (link of links; track link.path) {
+			<a
+				class="shell__link grow"
+				[routerLink]="link.path"
+				routerLinkActive="shell__link--active"
+				[routerLinkActiveOptions]="{ exact: link.exact }"
+				ariaCurrentWhenActive="page"
+			>
+				{{ link.label }}
+			</a>
+		}
+	</nav>
+</div>

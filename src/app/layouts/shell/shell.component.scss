@@ -1,0 +1,44 @@
+.shell {
+	height: 100dvh;
+}
+
+.shell__header {
+	min-height: 56px;
+	padding-top: env(safe-area-inset-top);
+	background: var(--c-bg-secondary);
+	border-bottom: 1px solid var(--c-border);
+}
+
+.shell__title {
+	font-weight: 700;
+	color: var(--c-text-strong);
+}
+
+.shell__badge {
+	padding: var(--sp-1) var(--sp-3);
+	border-radius: 999px;
+	background: var(--c-bg-tertiary);
+	color: var(--c-text-strong);
+	font-size: 14px;
+}
+
+.shell__nav {
+	padding-bottom: env(safe-area-inset-bottom);
+	background: var(--c-bg-secondary);
+	border-top: 1px solid var(--c-border);
+}
+
+.shell__link {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 56px;
+	color: var(--c-text-muted);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.shell__link--active {
+	color: var(--c-primary);
+	box-shadow: inset 0 3px 0 var(--c-primary);
+}

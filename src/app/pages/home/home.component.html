@@ -1,0 +1,12 @@
+<h1 class="text-2xl">Capacitor plugins demo</h1>
+<p>
+	Running on <strong>{{ platform.label }}</strong>. Each page tries one
+	<code>&#64;wawjs</code> plugin on this platform.
+</p>
+
+@for (plugin of plugins; track plugin.path) {
+	<a class="card block no-underline" [routerLink]="plugin.path">
+		<h2 class="text-lg">{{ plugin.name }}</h2>
+		<p class="mb-0">{{ plugin.text }}</p>
+	</a>
+}

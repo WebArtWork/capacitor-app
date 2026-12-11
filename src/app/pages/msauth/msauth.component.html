@@ -1,0 +1,61 @@
+<h1 class="text-2xl">Microsoft sign-in</h1>
+
+<section class="card flex flex-col gap-3" aria-labelledby="registration-title">
+	<h2 id="registration-title" class="text-lg">App registration</h2>
+	<p class="m-0 text-sm">
+		Use an app registration from Microsoft Entra ID. On the web and in Electron, register
+		<code>{{ origin }}/redirect.html</code> as a single-page application redirect URI. Android and
+		iOS need the platform setup from the plugin's README.
+	</p>
+
+	<form class="flex flex-col gap-3" (submit)="login($event)">
+		<label class="field">
+			Application (client) ID
+			<input
+				type="text"
+				autocomplete="off"
+				spellcheck="false"
+				[formField]="settingsForm.clientId"
+			/>
+		</label>
+		@if (settingsForm.clientId().touched() && settingsForm.clientId().invalid()) {
+			<p class="fail m-0 text-sm" role="alert">
+				{{ settingsForm.clientId().errors()[0]?.message }}
+			</p>
+		}
+		<label class="field">
+			Tenant
+			<input type="text" autocomplete="off" spellcheck="false" [formField]="settingsForm.tenant" />
+		</label>
+		<label class="field">
+			Scopes
+			<input type="text" autocomplete="off" spellcheck="false" [formField]="settingsForm.scopes" />
+		</label>
+		<div class="flex flex-wrap gap-2">
+			<button type="submit" class="btn btn--primary" [disabled]="msauth.busy()">Sign in</button>
+			<button
+				type="button"
+				class="btn"
+				[disabled]="msauth.busy() || !msauth.account()"
+				(click)="msauth.logout()"
+			>
+				Sign out
+			</button>
+		</div>
+	</form>
+
+	@if (msauth.error()) {
+		<p class="fail m-0 break-words" role="alert">{{ msauth.error() }}</p>
+	}
+</section>
+
+<section class="card flex flex-col gap-2" aria-labelledby="account-title" aria-live="polite">
+	<h2 id="account-title" class="text-lg">Account</h2>
+	@if (msauth.account(); as account) {
+		<p class="m-0"><strong>User:</strong> {{ account.username || 'unknown' }}</p>
+		<p class="m-0 break-words"><strong>Tenant:</strong> {{ account.tenantId || 'unknown' }}</p>
+		<p class="m-0 break-words"><strong>Scopes:</strong> {{ account.scopes.join(', ') }}</p>
+	} @else {
+		<p class="m-0">Not signed in.</p>
+	}
+</section>

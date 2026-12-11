@@ -1,0 +1,74 @@
+<h1 class="text-2xl">SQLite</h1>
+
+<section class="card flex flex-col gap-3" aria-labelledby="notes-title">
+	<h2 id="notes-title" class="text-lg">Notes</h2>
+	<p class="m-0 text-sm">
+		Saved in the <code>notes</code> database. Close and reopen the app: they stay.
+	</p>
+
+	<form class="flex flex-col gap-2 sm:flex-row sm:items-end" (submit)="add($event)">
+		<label class="field grow">
+			Note
+			<input type="text" autocomplete="off" enterkeyhint="done" [formField]="noteForm.text" />
+		</label>
+		<button type="submit" class="btn btn--primary">Add</button>
+	</form>
+	@if (noteForm.text().touched() && noteForm.text().invalid()) {
+		<p class="fail m-0 text-sm" role="alert">{{ noteForm.text().errors()[0]?.message }}</p>
+	}
+
+	@if (notes.error()) {
+		<p class="fail m-0" role="alert">{{ notes.error() }}</p>
+	} @else if (notes.loading() && !notes.notes().length) {
+		<p class="m-0">Opening the database...</p>
+	} @else if (!notes.notes().length) {
+		<p class="m-0">No notes yet.</p>
+	} @else {
+		<ul class="m-0 flex list-none flex-col gap-2 p-0">
+			@for (note of notes.notes(); track note.id) {
+				<li class="flex items-center gap-2">
+					<span class="grow break-words">{{ note.text }}</span>
+					<button
+						type="button"
+						class="btn"
+						[attr.aria-label]="'Delete ' + note.text"
+						(click)="notes.remove(note.id)"
+					>
+						Delete
+					</button>
+				</li>
+			}
+		</ul>
+	}
+</section>
+
+<section class="card flex flex-col gap-3" aria-labelledby="check-title">
+	<h2 id="check-title" class="text-lg">Self-check</h2>
+	<p class="m-0 text-sm">
+		Runs the same checks on every platform: migrations, values, batches, transactions and
+		encryption.
+	</p>
+	<button
+		type="button"
+		class="btn btn--primary self-start"
+		[disabled]="checking()"
+		(click)="runChecks()"
+	>
+		{{ checking() ? 'Running...' : 'Run the checks' }}
+	</button>
+	@if (checkError()) {
+		<p class="fail m-0" role="alert">{{ checkError() }}</p>
+	}
+	@if (checks().length) {
+		<ul class="m-0 flex list-none flex-col gap-2 p-0" aria-live="polite">
+			@for (check of checks(); track check.name) {
+				<li>
+					<strong [class.ok]="check.passed" [class.fail]="!check.passed">
+						{{ check.passed ? 'PASS' : 'FAIL' }}
+					</strong>
+					{{ check.name }}: <span class="break-words">{{ check.detail }}</span>
+				</li>
+			}
+		</ul>
+	}
+</section>

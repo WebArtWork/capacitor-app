@@ -1,0 +1,18 @@
+{
+  "name": "capacitor-plugins-electron",
+  "productName": "Capacitor plugins",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Electron platform project for Capacitor plugins.",
+  "main": "build/main.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "electron .",
+    "pack": "npm run build && capacitor-electron vendor && electron-builder --config electron-builder.config.js"
+  },
+  "devDependencies": {
+    "electron": "43.9.2",
+    "electron-builder": "26.18.0",
+    "typescript": "5.9.3"
+  }
+}

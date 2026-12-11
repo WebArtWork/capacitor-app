@@ -1,0 +1,5 @@
+android
+ios
+electron/node_modules
+dist
+.angular

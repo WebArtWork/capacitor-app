@@ -1,0 +1,42 @@
+/* Design tokens. Components use var(--token), never raw colors. */
+:root {
+	--c-primary: #256eff;
+	--c-on-primary: #ffffff;
+	--c-bg-primary: #f3f4f7;
+	--c-bg-secondary: #ffffff;
+	--c-bg-tertiary: #eef1f8;
+	--c-text: #3f4148;
+	--c-text-strong: #17224f;
+	--c-text-muted: #5f636d;
+	--c-border: #dde1ec;
+	--c-success: #157f3b;
+	--c-danger: #b3261e;
+
+	--sp-1: 4px;
+	--sp-2: 8px;
+	--sp-3: 12px;
+	--sp-4: 16px;
+	--sp-6: 24px;
+
+	--radius-sm: 8px;
+	--radius-md: 12px;
+	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+	--motion-fast: 0.15s;
+	--focus-ring: 0 0 0 3px rgba(37, 110, 255, 0.35);
+	--ff-base: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+html[data-mode='dark'] {
+	--c-primary: #7aa7ff;
+	--c-on-primary: #0b1430;
+	--c-bg-primary: #101217;
+	--c-bg-secondary: #191c23;
+	--c-bg-tertiary: #222631;
+	--c-text: #d5d8e0;
+	--c-text-strong: #ffffff;
+	--c-text-muted: #a3a8b5;
+	--c-border: #2e3340;
+	--c-success: #6fd394;
+	--c-danger: #ffb4ab;
+	--focus-ring: 0 0 0 3px rgba(122, 167, 255, 0.45);
+}
