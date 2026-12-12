@@ -11,7 +11,7 @@ and [WebArtWork/capacitor-msauth](https://github.com/WebArtWork/capacitor-msauth
 
 ## Requirements
 
-Node 24, npm. Android: Android Studio with JDK 21 or newer. iOS (once added): a Mac with Xcode. Electron runs on
+Node 24, npm. Android: Android Studio with JDK 21 or newer. iOS: a Mac with Xcode 26 or later. Electron runs on
 Windows, macOS and Linux.
 
 ```bash
@@ -26,11 +26,14 @@ npm install
 | -------- | ----------------------------------------------------------------------------- |
 | Web      | `npm start`, then open http://localhost:4200                                  |
 | Android  | `npm run sync`, then `npm run android` (or open `android/` in Android Studio) |
+| iOS      | `npm run sync`, then `npm run ios` (or open `ios/App/App.xcodeproj` in Xcode) |
 | Electron | `npm run sync`, then `npm run electron`                                       |
 
-The iOS platform is not added yet; it will be added on the Mac mini (`npm install @capacitor/ios`,
-`npx cap add ios`). Run `npx cap add ios` and `npx cap sync ios` on a Mac: the Capacitor CLI links the
-plugins into `ios/App/CapApp-SPM` with symlinks, which Windows does not create without extra rights.
+`npm run sync` syncs iOS too, so run it on a Mac: the Capacitor CLI links the plugins into
+`ios/App/CapApp-SPM` with symlinks, which Windows does not create without extra rights. On Windows, run
+`ng build`, `npx cap sync android` and `npx cap sync @capawesome/capacitor-electron` instead.
+
+To run on an iPhone, pick your team under Signing & Capabilities in Xcode (the project has none set).
 
 ## Setup notes for apps that use these plugins
 
@@ -45,6 +48,15 @@ These are the steps this app needed; a real app needs the same.
   `ENCRYPTION_UNAVAILABLE`.
 - **Microsoft sign-in on Android.** `android/build.gradle` adds Microsoft's Maven feed, which MSAL
   needs for one of its dependencies.
+- **SQLite encryption on iOS.** Nothing to add: the plugin always brings SQLCipher through Swift
+  Package Manager.
+- **Microsoft sign-in on iOS.** `ios/App/App/App.entitlements` adds the keychain group
+  `com.microsoft.adalcache` (the Keychain Sharing capability), and `ios/App/App/Info.plist` adds the
+  URL scheme `msauth.$(PRODUCT_BUNDLE_IDENTIFIER)` and the query schemes `msauthv2` and `msauthv3`.
+  Register `msauth.work.webart.capacitorapp://auth` as an iOS redirect URI in the app registration.
+- **Building iOS from the command line on a Mac whose keychain holds a GitHub password.** Pass
+  `-packageAuthorizationProvider netrc` to `xcodebuild`, or Swift Package Manager waits for a keychain
+  approval before it downloads SQLCipher and MSAL.
 - **Microsoft sign-in on the web and in Electron.** Register `<origin>/redirect.html` as a
   single-page application redirect URI. `public/redirect.html` is the blank page the popup lands on.
 

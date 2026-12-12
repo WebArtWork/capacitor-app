@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+    paths-ignore:
+      - '**.md'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+env:
+  NODE_VERSION: 24
+  JAVA_VERSION: 21
+
+jobs:
+  web:
+    name: Test and build the web app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install dependencies
+        run: npm ci
+      - name: Test
+        run: npx ng test --watch=false
+      - name: Build
+        run: npm run build
+  android:
+    name: Build Android
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Set up Java ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: zulu
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Install dependencies
+        run: npm ci
+      - name: Build and sync
+        run: npm run build && npx cap sync android
+      - name: Build the debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+  ios:
+    name: Build iOS
+    # Our pushes and PRs use the self-hosted Mac; PRs from forks never run there.
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'self-hosted' || 'macos-latest' }}
+    # A hung step must not hold the shared Mac for the default 6 hours.
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install dependencies
+        run: npm ci
+      - name: Build and sync
+        run: npm run build && npx cap sync ios
+      # Build products stay in ios/App/build: the Mac has a custom build location in Xcode that would
+      # otherwise mix this build with other projects. netrc keeps Swift Package Manager away from the
+      # login keychain, where a GitHub password makes it wait for an approval nobody gives.
+      - name: Build for the simulator
+        working-directory: ios/App
+        run: >-
+          xcodebuild build -project App.xcodeproj -scheme App
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath build/DerivedData
+          -packageAuthorizationProvider netrc
+          SYMROOT="$PWD/build/Products" OBJROOT="$PWD/build/Intermediates"
+          CODE_SIGNING_ALLOWED=NO

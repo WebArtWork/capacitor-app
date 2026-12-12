@@ -8,8 +8,9 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "postinstall": "npm --prefix electron install --no-audit --no-fund",
-    "sync": "ng build && cap sync android && cap sync @capawesome/capacitor-electron",
+    "sync": "ng build && cap sync android && cap sync ios && cap sync @capawesome/capacitor-electron",
     "android": "cap run android",
+    "ios": "cap run ios",
     "electron": "cap run @capawesome/capacitor-electron"
   },
   "private": true,
@@ -23,6 +24,7 @@
     "@angular/router": "22.3.3",
     "@capacitor/android": "9.1.1",
     "@capacitor/core": "9.1.1",
+    "@capacitor/ios": "9.1.1",
     "@wawjs/capacitor-msauth": "9.0.0",
     "@wawjs/capacitor-sqlite": "9.0.0",
     "rxjs": "7.8.2",
