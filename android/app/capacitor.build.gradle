@@ -8,6 +8,8 @@ android {
 }
 
 dependencies {
+    implementation project(':wawjs-capacitor-google-maps')
+    implementation project(':wawjs-capacitor-llm')
     implementation project(':wawjs-capacitor-msauth')
     implementation project(':wawjs-capacitor-sqlite')
 

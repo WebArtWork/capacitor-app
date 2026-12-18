@@ -1,0 +1,153 @@
+<h1 class="text-2xl">Language model</h1>
+
+<section class="card flex flex-col gap-3" aria-labelledby="status-title" aria-live="polite">
+	<h2 id="status-title" class="text-lg">Where chats run</h2>
+	@if (llm.availability(); as availability) {
+		<p class="m-0">{{ describe(availability) }}</p>
+	} @else if (llm.busy()) {
+		<p class="m-0">Checking...</p>
+	}
+
+	@if (llm.electron && llm.runtime(); as runtime) {
+		<p class="m-0 text-sm">
+			Ollama:
+			@if (!runtime.installed) {
+				not installed.
+			} @else {
+				{{ runtime.running ? 'running' : 'installed, stopped'
+				}}{{ runtime.version ? ' (' + runtime.version + ')' : '' }}. Model
+				<code>{{ runtime.model }}</code>
+				{{ runtime.modelDownloaded ? 'downloaded' : 'not downloaded' }}.
+				@for (model of runtime.models; track model.name) {
+					<br />{{ model.name }}: {{ formatSize(model.sizeBytes) }}
+				}
+			}
+		</p>
+		@if (!runtime.installed) {
+			@if (confirmInstall()) {
+				<p class="m-0 text-sm">
+					This installs Ollama (about 1 GB) on this computer: winget on Windows, Homebrew on macOS.
+				</p>
+				<div class="flex flex-wrap gap-2">
+					<button
+						type="button"
+						class="btn btn--primary"
+						[disabled]="llm.busy()"
+						(click)="install()"
+					>
+						Install Ollama
+					</button>
+					<button type="button" class="btn" (click)="confirmInstall.set(false)">Cancel</button>
+				</div>
+			} @else {
+				<button type="button" class="btn self-start" (click)="confirmInstall.set(true)">
+					Install Ollama...
+				</button>
+			}
+		}
+	}
+
+	<div class="flex flex-wrap gap-2">
+		<button type="button" class="btn" [disabled]="llm.busy()" (click)="llm.check()">
+			Check again
+		</button>
+		@if (
+			llm.availability()?.status === 'downloadable' || (llm.electron && llm.runtime()?.installed)
+		) {
+			<button type="button" class="btn" [disabled]="llm.busy()" (click)="llm.download()">
+				Download the model
+			</button>
+		}
+	</div>
+	@if (llm.progress() !== null) {
+		<progress class="w-full" [value]="llm.progress()" max="1">
+			{{ (llm.progress() ?? 0) * 100 }}%
+		</progress>
+	}
+</section>
+
+<section class="card flex flex-col gap-3" aria-labelledby="server-title">
+	<h2 id="server-title" class="text-lg">Server (optional)</h2>
+	<p class="m-0 text-sm">
+		Any OpenAI-compatible <code>chat/completions</code> server, for example Ollama at
+		<code>http://localhost:11434/v1</code>. The token is kept in memory only. Never use a provider's
+		secret key in an app: point it at your own back end.
+	</p>
+	<form class="flex flex-col gap-3" (submit)="apply($event)">
+		<label class="field">
+			Server URL
+			<input
+				type="url"
+				inputmode="url"
+				autocomplete="off"
+				spellcheck="false"
+				[formField]="settingsForm.serverUrl"
+			/>
+		</label>
+		<label class="field">
+			Model
+			<input type="text" autocomplete="off" spellcheck="false" [formField]="settingsForm.model" />
+		</label>
+		<label class="field">
+			Token (optional)
+			<input type="password" autocomplete="off" [formField]="tokenForm.token" />
+		</label>
+		<label class="field">
+			Backend
+			<select [formField]="settingsForm.backend">
+				@for (backend of backends; track backend.value) {
+					<option [value]="backend.value">{{ backend.label }}</option>
+				}
+			</select>
+		</label>
+		<button type="submit" class="btn btn--primary self-start" [disabled]="llm.busy()">
+			Apply and start a new chat
+		</button>
+	</form>
+</section>
+
+<section class="card flex flex-col gap-3" aria-labelledby="chat-title">
+	<div class="flex items-center gap-2">
+		<h2 id="chat-title" class="grow text-lg">Chat</h2>
+		<button
+			type="button"
+			class="btn"
+			[disabled]="llm.generating() || !llm.messages().length"
+			(click)="llm.resetChat()"
+		>
+			New chat
+		</button>
+	</div>
+
+	@if (!llm.messages().length) {
+		<p class="m-0">No messages yet.</p>
+	} @else {
+		<ol class="m-0 flex list-none flex-col gap-2 p-0" aria-live="polite">
+			@for (message of llm.messages(); track $index) {
+				<li class="message" [class.message--user]="message.role === 'user'">
+					<span class="sr-only">{{ message.role === 'user' ? 'You' : 'Model' }}: </span>
+					{{ message.text || '...' }}
+				</li>
+			}
+		</ol>
+	}
+
+	@if (llm.error()) {
+		<p class="fail m-0 break-words" role="alert">{{ llm.error() }}</p>
+	}
+
+	<form class="flex flex-col gap-2 sm:flex-row sm:items-end" (submit)="send($event)">
+		<label class="field grow">
+			Message
+			<input type="text" autocomplete="off" enterkeyhint="send" [formField]="promptForm.text" />
+		</label>
+		@if (llm.generating()) {
+			<button type="button" class="btn" (click)="llm.cancel()">Stop</button>
+		} @else {
+			<button type="submit" class="btn btn--primary">Send</button>
+		}
+	</form>
+	@if (promptForm.text().touched() && promptForm.text().invalid()) {
+		<p class="fail m-0 text-sm" role="alert">{{ promptForm.text().errors()[0]?.message }}</p>
+	}
+</section>

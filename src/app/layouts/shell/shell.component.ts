@@ -15,6 +15,8 @@ export class ShellComponent {
 	readonly links = [
 		{ path: '/', label: 'Home', exact: true },
 		{ path: '/sqlite', label: 'SQLite', exact: false },
+		{ path: '/google-maps', label: 'Maps', exact: false },
+		{ path: '/llm', label: 'Chat', exact: false },
 		{ path: '/msauth', label: 'Microsoft', exact: false },
 	];
 

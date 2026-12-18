@@ -4,10 +4,15 @@ One Angular app that tries every Web Art Work Capacitor plugin on Android, iOS, 
 The plugins live in [WebArtWork/capacitor-plugins](https://github.com/WebArtWork/capacitor-plugins)
 and [WebArtWork/capacitor-msauth](https://github.com/WebArtWork/capacitor-msauth).
 
-| Page      | Plugin                    | What it shows                                                                                                                                               |
-| --------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SQLite    | `@wawjs/capacitor-sqlite` | Notes that survive a restart, and a self-check (migrations, BLOBs, big integers, batches, transactions, encryption) with the same results on every platform |
-| Microsoft | `@wawjs/capacitor-msauth` | Sign-in and sign-out with an app registration you type in                                                                                                   |
+Live on the web: https://capacitor-app.webart.work (deployed from `master`). Each plugin's npm page links to
+its page there.
+
+| Page      | Plugin                         | What it shows                                                                                                                                               |
+| --------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SQLite    | `@wawjs/capacitor-sqlite`      | Notes that survive a restart, and a self-check (migrations, BLOBs, big integers, batches, transactions, encryption) with the same results on every platform |
+| Maps      | `@wawjs/capacitor-google-maps` | Old-town places with SVG and pin markers, clusters and two places on one spot, with an API key you type in                                                  |
+| Chat      | `@wawjs/capacitor-llm`         | Where chats run on this platform, model download, Ollama in Electron, and a streamed chat with a server you set                                             |
+| Microsoft | `@wawjs/capacitor-msauth`      | Sign-in and sign-out with an app registration you type in                                                                                                   |
 
 ## Requirements
 
@@ -57,6 +62,19 @@ These are the steps this app needed; a real app needs the same.
 - **Building iOS from the command line on a Mac whose keychain holds a GitHub password.** Pass
   `-packageAuthorizationProvider netrc` to `xcodebuild`, or Swift Package Manager waits for a keychain
   approval before it downloads SQLCipher and MSAL.
+- **Google Maps on Android.** The key goes in the manifest: `android/app/build.gradle` reads
+  `googleMapsApiKey` from `android/local.properties` (or the `GOOGLE_MAPS_API_KEY` environment variable)
+  and `AndroidManifest.xml` uses it, so no key is committed. iOS, the web and Electron take the key typed
+  in on the Maps page.
+- **Google Maps in Electron.** `electron/capacitor.electron.config.ts` replaces Capawesome's default
+  Content Security Policy with one that also allows the Maps JavaScript API hosts.
+- **Google Maps keys.** Restrict each key: Android by package name and signing certificate, iOS by
+  bundle id, the web by HTTP referrer (`https://capacitor-app.webart.work/*`). Electron serves the app
+  from its own scheme, not a web address, so a referrer-restricted web key may be refused there: use a
+  separate key for desktop.
+- **Language models.** Nothing to set up in the app. Gemini Nano needs a supported Android phone,
+  Apple Foundation Models iOS 26, and Electron uses Ollama, which the Chat page can install after you
+  agree.
 - **Microsoft sign-in on the web and in Electron.** Register `<origin>/redirect.html` as a
   single-page application redirect URI. `public/redirect.html` is the blank page the popup lands on.
 

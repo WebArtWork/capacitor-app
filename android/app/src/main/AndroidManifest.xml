@@ -24,6 +24,11 @@
 
         </activity>
 
+        <!-- The key comes from android/local.properties (googleMapsApiKey), see app/build.gradle. -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${googleMapsApiKey}" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

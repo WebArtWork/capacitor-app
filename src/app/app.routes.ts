@@ -16,5 +16,15 @@ export const routes: Routes = [
 		title: 'Microsoft sign-in | Capacitor plugins demo',
 		loadComponent: () => import('./pages/msauth/msauth.component').then((m) => m.MsauthComponent),
 	},
+	{
+		path: 'google-maps',
+		title: 'Google Maps | Capacitor plugins demo',
+		loadComponent: () => import('./pages/maps/maps.component').then((m) => m.MapsComponent),
+	},
+	{
+		path: 'llm',
+		title: 'Language model | Capacitor plugins demo',
+		loadComponent: () => import('./pages/chat/chat.component').then((m) => m.ChatComponent),
+	},
 	{ path: '**', redirectTo: '' },
 ];
