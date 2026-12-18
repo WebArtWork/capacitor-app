@@ -1,0 +1,70 @@
+<h1 class="text-2xl">Google Maps</h1>
+
+<section class="card flex flex-col gap-3" aria-labelledby="key-title">
+	<h2 id="key-title" class="text-lg">API key</h2>
+	@if (maps.keyInManifest) {
+		<p class="m-0 text-sm">
+			Android reads the key from the app's manifest: set <code>googleMapsApiKey</code> in
+			<code>android/local.properties</code> and build again.
+		</p>
+	} @else {
+		<p class="m-0 text-sm">
+			Use a key with the
+			{{ webMap ? 'Maps JavaScript API' : 'Maps SDK for iOS' }} enabled. It is kept only on this
+			device.
+		</p>
+	}
+
+	<form class="flex flex-col gap-3" (submit)="show($event)">
+		@if (!maps.keyInManifest) {
+			<label class="field">
+				API key
+				<input
+					type="password"
+					autocomplete="off"
+					spellcheck="false"
+					[formField]="settingsForm.apiKey"
+				/>
+			</label>
+			@if (keyMissing()) {
+				<p class="fail m-0 text-sm" role="alert">Enter an API key</p>
+			}
+		}
+		@if (webMap) {
+			<label class="field">
+				Map ID (optional)
+				<input type="text" autocomplete="off" spellcheck="false" [formField]="settingsForm.mapId" />
+			</label>
+		}
+		<div class="flex flex-wrap gap-2">
+			<button type="submit" class="btn btn--primary" [disabled]="maps.busy()">
+				{{ maps.ready() ? 'Reload the map' : 'Show the map' }}
+			</button>
+			<button type="button" class="btn" [disabled]="!maps.ready()" (click)="maps.showAll()">
+				Show all places
+			</button>
+		</div>
+	</form>
+
+	@if (maps.error()) {
+		<p class="fail m-0 break-words" role="alert">{{ maps.error() }}</p>
+	}
+</section>
+
+<section class="flex flex-col gap-2" aria-labelledby="map-title">
+	<h2 id="map-title" class="text-lg">Old town</h2>
+	<p class="m-0 text-sm">
+		Stars are SVG icons, pins are colored pins. Zoom out to see clusters; two places on the square
+		share one spot and are spread apart.
+	</p>
+	<div #map class="map" role="region" aria-label="Map"></div>
+	<p class="m-0" aria-live="polite">
+		@if (maps.selected(); as place) {
+			<strong>{{ place.name }}</strong> ({{ place.kind }})
+		} @else if (maps.ready()) {
+			Tap a marker.
+		} @else {
+			The map appears here.
+		}
+	</p>
+</section>

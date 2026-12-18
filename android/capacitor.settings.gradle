@@ -3,6 +3,12 @@ include ':capacitor-android'
 project(':capacitor-android').projectDir = new File('../node_modules/@capacitor/android/capacitor')
 
 
+include ':wawjs-capacitor-google-maps'
+project(':wawjs-capacitor-google-maps').projectDir = new File('../node_modules/@wawjs/capacitor-google-maps/android')
+
+include ':wawjs-capacitor-llm'
+project(':wawjs-capacitor-llm').projectDir = new File('../node_modules/@wawjs/capacitor-llm/android')
+
 include ':wawjs-capacitor-msauth'
 project(':wawjs-capacitor-msauth').projectDir = new File('../node_modules/@wawjs/capacitor-msauth/android')
 

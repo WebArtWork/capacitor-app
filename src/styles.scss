@@ -63,7 +63,8 @@ h2 {
 	font-size: 14px;
 	color: var(--c-text-muted);
 
-	input {
+	input,
+	select {
 		min-height: 44px;
 		padding: 0 var(--sp-3);
 		border: 1px solid var(--c-border);
@@ -86,4 +87,29 @@ h2 {
 a.card {
 	color: inherit;
 	text-decoration: none;
+}
+
+/* The map element needs a size. On Android and iOS the native map shows through it, so it stays transparent. */
+.map {
+	height: min(60dvh, 480px);
+	border: 1px solid var(--c-border);
+	border-radius: var(--radius-md);
+	overflow: hidden;
+}
+
+.message {
+	align-self: flex-start;
+	max-width: 85%;
+	padding: var(--sp-2) var(--sp-3);
+	border-radius: var(--radius-md);
+	background: var(--c-bg-tertiary);
+	color: var(--c-text-strong);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+
+	&--user {
+		align-self: flex-end;
+		background: var(--c-primary);
+		color: var(--c-on-primary);
+	}
 }
